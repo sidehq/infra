@@ -1,0 +1,66 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: override-me-migrate
+  labels:
+    app.kubernetes.io/name: override-me
+    app.kubernetes.io/component: migration
+    app.kubernetes.io/part-of: side-ms
+    app.kubernetes.io/managed-by: argo
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    # Deja el último Job hasta el próximo sync para poder ver sus logs
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: override-me
+        app.kubernetes.io/component: migration
+        app.kubernetes.io/part-of: side-ms
+        app.kubernetes.io/managed-by: argo
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: ghcr-credentials
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: override-me
+          command: ["/app/.venv/bin/alembic", "-c", "/app/src/app/alembic.ini", "upgrade", "head"]
+          env:
+            - name: HOME
+              value: /tmp
+            # DATABASE_URL o DATABASE_<SVC>_URL según el servicio
+            - name: OVERRIDE_ME
+              valueFrom:
+                secretKeyRef:
+                  name: service-secrets
+                  key: database-url
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
