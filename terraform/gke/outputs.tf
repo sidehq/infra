@@ -7,6 +7,6 @@ output "cluster_location" {
 }
 
 output "workload_identity_gsas" {
-  description = "Email de la GSA por KSA, para la anotación iam.gke.io/gcp-service-account"
+  description = "Email de la GSA de ESO por app, para la anotación iam.gke.io/gcp-service-account de su KSA eso-<app>"
   value       = module.identity.gsa_emails
 }

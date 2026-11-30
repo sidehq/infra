@@ -32,17 +32,18 @@ variable "node_count" {
 }
 
 variable "workload_identities" {
-  description = "GSA por KSA vía Workload Identity. Solo los pods con su KSA en este mapa pueden usar una cuenta de GCP"
+  description = "Una GSA de ESO por namespace; cada una solo lee los secrets de Secret Manager con su prefijo"
   type = map(object({
-    namespace = string
-    ksa       = string
-    roles     = list(string)
+    namespace     = string
+    secret_prefix = string
   }))
   default = {
-    external-secrets = {
-      namespace = "external-secrets"
-      ksa       = "external-secrets"
-      roles     = ["roles/secretmanager.secretAccessor"]
-    }
+    keycloak   = { namespace = "keycloak", secret_prefix = "keycloak-" }
+    users      = { namespace = "users-ms", secret_prefix = "users-" }
+    catalog    = { namespace = "catalog-ms", secret_prefix = "catalog-" }
+    properties = { namespace = "properties-ms", secret_prefix = "properties-" }
+    analytics  = { namespace = "analytics-ms", secret_prefix = "analytics-" }
+    # La usa el ClusterSecretStore para lo que de verdad comparten varias apps
+    shared = { namespace = "external-secrets", secret_prefix = "shared-" }
   }
 }

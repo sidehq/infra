@@ -1,29 +1,31 @@
-locals {
-  roles = merge([
-    for gsa, wi in var.workload_identities : {
-      for role in wi.roles : "${gsa}/${role}" => { gsa = gsa, role = role }
-    }
-  ]...)
+data "google_project" "this" {
+  project_id = var.project
 }
 
+# Una GSA por namespace: si se compromete una KSA, solo expone los secrets de su app
 resource "google_service_account" "this" {
   for_each     = var.workload_identities
   project      = var.project
-  account_id   = each.key
-  display_name = "Workload Identity de ${each.value.namespace}/${each.value.ksa}"
+  account_id   = "eso-${each.key}"
+  display_name = "ESO de ${each.value.namespace}"
 }
 
-resource "google_project_iam_member" "roles" {
-  for_each = local.roles
+resource "google_project_iam_member" "secret_accessor" {
+  for_each = var.workload_identities
   project  = var.project
-  role     = each.value.role
-  member   = "serviceAccount:${google_service_account.this[each.value.gsa].email}"
+  role     = "roles/secretmanager.secretAccessor"
+  member   = google_service_account.this[each.key].member
+
+  condition {
+    title      = "secrets-${each.key}"
+    expression = "resource.name.startsWith(\"projects/${data.google_project.this.number}/secrets/${each.value.secret_prefix}\")"
+  }
 }
 
-# Solo la KSA nombrada puede actuar como la GSA; la KSA la crea su chart, no Terraform
+# Solo la KSA eso-<app> de su namespace puede actuar como la GSA
 resource "google_service_account_iam_member" "workload_identity" {
   for_each           = var.workload_identities
   service_account_id = google_service_account.this[each.key].id
   role               = "roles/iam.workloadIdentityUser"
-  member             = "serviceAccount:${var.workload_pool}[${each.value.namespace}/${each.value.ksa}]"
+  member             = "serviceAccount:${var.workload_pool}[${each.value.namespace}/eso-${each.key}]"
 }

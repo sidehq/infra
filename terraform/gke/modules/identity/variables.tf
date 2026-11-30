@@ -9,10 +9,14 @@ variable "workload_pool" {
 }
 
 variable "workload_identities" {
-  description = "GSA por KSA: la clave es el account_id de la GSA"
+  description = "Una GSA eso-<clave> por namespace, ligada a la KSA eso-<clave>; solo lee los secrets que empiezan con secret_prefix"
   type = map(object({
-    namespace = string
-    ksa       = string
-    roles     = list(string)
+    namespace     = string
+    secret_prefix = string
   }))
+
+  validation {
+    condition     = alltrue([for wi in values(var.workload_identities) : endswith(wi.secret_prefix, "-")])
+    error_message = "secret_prefix debe terminar en '-' para que 'users' no abarque también 'users2-*'."
+  }
 }
