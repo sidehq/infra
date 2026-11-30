@@ -5,12 +5,11 @@ metadata:
   labels:
     app.kubernetes.io/name: keycloak
     app.kubernetes.io/component: infra
-    app.kubernetes.io/part-of: platform
-    env: dev
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
 spec:
   selector:
     app.kubernetes.io/name: keycloak
-    env: dev
   ports:
     - name: http
       port: 8080

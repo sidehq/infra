@@ -1,3 +1,2 @@
-# Manifiestos k8s de Keycloak (ns 'identity'):
-# Deployment/StatefulSet + Service (name: keycloak) + ConfigMap del realm + Cluster CNPG (su BD).
-# El realm sale de la raíz del repo: infra/keycloak/realm.template.json
+# Manifiestos k8s de Keycloak (ns 'keycloak'): Deployment + Service + Job PostSync de init; la BD está en Neon.
+# realm.json e init.sh se bajan del bucket público de R2 (SEED_BASE_URL); la fuente es infra/keycloak/ en sidehq/app.

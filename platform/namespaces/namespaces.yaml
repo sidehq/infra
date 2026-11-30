@@ -2,42 +2,29 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: users-ms
-  labels:
-    env: dev
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: catalog-ms
-  labels:
-    env: dev
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: properties-ms
-  labels:
-    env: dev
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: analytics-ms
-  labels:
-    env: dev
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: platform
-  labels:
-    env: dev
 ---
-# Keycloak (+ su propia BD) aislado en su namespace: el pilar de auth va aparte
-# para poder cerrarlo con NetworkPolicies (BD solo habla con pods de keycloak).
+# Keycloak va aparte para poder cerrarlo con NetworkPolicies
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: identity
-  labels:
-    env: dev
+  name: keycloak
