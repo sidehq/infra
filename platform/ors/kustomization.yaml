@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - eso.yaml
+  - deployment.yaml
+  - service.yaml
+configMapGenerator:
+  - name: ors-config
+    files:
+      - ors-config.yml=ors-config.yaml
