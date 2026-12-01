@@ -1,0 +1,34 @@
+# KSA propia del namespace: su GSA solo tiene secretAccessor sobre los secrets de Keycloak
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: eso-keycloak
+  labels:
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/component: secrets
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+  annotations:
+    iam.gke.io/gcp-service-account: eso-keycloak@override-me.iam.gserviceaccount.com
+automountServiceAccountToken: false
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: gcp-secret-manager
+  labels:
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/component: secrets
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+spec:
+  provider:
+    gcpsm:
+      projectID: override-me
+      auth:
+        workloadIdentity:
+          clusterLocation: override-me
+          clusterName: override-me
+          clusterProjectID: override-me
+          serviceAccountRef:
+            name: eso-keycloak

@@ -1,0 +1,44 @@
+# Solo para secrets que de verdad comparten varias apps; su GSA lee únicamente shared-*
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: eso-shared
+  namespace: external-secrets
+  labels:
+    app.kubernetes.io/name: external-secrets
+    app.kubernetes.io/component: secrets
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+  annotations:
+    iam.gke.io/gcp-service-account: eso-shared@override-me.iam.gserviceaccount.com
+automountServiceAccountToken: false
+---
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: gcp-secret-manager-shared
+  labels:
+    app.kubernetes.io/name: external-secrets
+    app.kubernetes.io/component: secrets
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+spec:
+  # Sin esto, un ExternalSecret de cualquier namespace del cluster podría leer shared-*
+  conditions:
+    - namespaces:
+        - keycloak
+        - users-ms
+        - catalog-ms
+        - properties-ms
+        - analytics-ms
+  provider:
+    gcpsm:
+      projectID: override-me
+      auth:
+        workloadIdentity:
+          clusterLocation: override-me
+          clusterName: override-me
+          clusterProjectID: override-me
+          serviceAccountRef:
+            name: eso-shared
+            namespace: external-secrets

@@ -5,12 +5,11 @@ metadata:
   labels:
     app.kubernetes.io/name: redis
     app.kubernetes.io/component: infra
-    app.kubernetes.io/part-of: platform
-    env: dev
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
 spec:
   selector:
     app.kubernetes.io/name: redis
-    env: dev
   ports:
     - name: redis
       port: 6379

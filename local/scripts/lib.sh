@@ -15,7 +15,7 @@ K8S_DIR="$(cd "$SCRIPTS_DIR/.." && pwd)"
 
 # --- Config (overridable por entorno, p.ej. CLUSTER_NAME=foo ./install.sh) ---
 CLUSTER_NAME="${CLUSTER_NAME:-side}"
-KIND_CONFIG="$K8S_DIR/kind/config.yml"
+KIND_CONFIG="$K8S_DIR/kind/config.yaml"
 
 # Contexto del kubeconfig que crea kind (siempre 'kind-<nombre>'). Lo pinneamos en
 # cada helm/kubectl con --kube-context/--context para NO depender del current-context

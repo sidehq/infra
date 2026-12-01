@@ -1,0 +1,94 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: keycloak-init
+  labels:
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/component: init
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+  annotations:
+    # Corre cuando Keycloak ya está Healthy; init.sh es idempotente
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: keycloak
+        app.kubernetes.io/component: init
+        app.kubernetes.io/part-of: side-infra
+        app.kubernetes.io/managed-by: argo
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 0
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: fetch-init
+          image: curlimages/curl:8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+          command: ["sh", "-c", "curl -fsS \"$SEED_BASE_URL/init.sh\" -o /work/init.sh"]
+          env:
+            - name: SEED_BASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: keycloak-config
+                  key: SEED_BASE_URL
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: work
+              mountPath: /work
+      containers:
+        - name: init
+          image: quay.io/keycloak/keycloak:26.4.7
+          command: ["/bin/sh", "/work/init.sh"]
+          envFrom:
+            - secretRef:
+                name: keycloak-secret
+          env:
+            - name: HOME
+              value: /tmp
+            - name: KC_URL
+              value: http://keycloak:8080
+            - name: KC_REALM
+              value: core
+            - name: KC_BOOTSTRAP_ADMIN
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-secret
+                  key: KC_BOOTSTRAP_ADMIN_USERNAME
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: work
+              mountPath: /work
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: work
+          emptyDir:
+            sizeLimit: 1Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi

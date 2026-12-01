@@ -11,12 +11,12 @@ log "Fase 2 — plataforma (CNPG + deps)"
 # Namespaces: fuente única. Los 5 (users-ms, catalog-ms, properties-ms, analytics-ms,
 # platform) con sus labels env=dev. Fase 3 hace 'helm -n <ns>' SIN --create-namespace.
 log "creando namespaces"
-kc apply -f "$K8S_DIR/bootstrap/namespaces.yml"
+kc apply -f "$K8S_DIR/bootstrap/namespaces.yaml"
 
 # --- Operadores -------------------------------------------------------------
 # Solo CNPG y Strimzi (Kafka) van como operador; el resto de platform es plano.
 # Viven en su namespace de SISTEMA, creado por el propio helm (--create-namespace):
-# no son namespaces de app, así que no rompen la regla de "namespaces.yml es fuente única".
+# no son namespaces de app, así que no rompen la regla de "namespaces.yaml es fuente única".
 # --wait: deben estar Ready ANTES de la Fase 3 / de crear el Kafka (que usan sus CRs).
 log "añadiendo repos de operadores (CNPG, Strimzi)"
 h repo add cnpg https://cloudnative-pg.github.io/charts --force-update
