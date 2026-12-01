@@ -1,0 +1,55 @@
+# Su GSA solo lee platform-r2-*: el token de R2 es de plataforma, no de ORS
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: eso-ors
+  labels:
+    app.kubernetes.io/name: ors
+    app.kubernetes.io/component: secrets
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+  annotations:
+    iam.gke.io/gcp-service-account: eso-ors@override-me.iam.gserviceaccount.com
+automountServiceAccountToken: false
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: gcp-secret-manager
+  labels:
+    app.kubernetes.io/name: ors
+    app.kubernetes.io/component: secrets
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+spec:
+  provider:
+    gcpsm:
+      projectID: override-me
+      auth:
+        workloadIdentity:
+          clusterLocation: override-me
+          clusterName: override-me
+          clusterProjectID: override-me
+          serviceAccountRef:
+            name: eso-ors
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: r2-runtime
+  labels:
+    app.kubernetes.io/name: ors
+    app.kubernetes.io/component: secrets
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: gcp-secret-manager
+  target:
+    name: r2-runtime
+  # JSON con R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY y R2_BUCKET
+  dataFrom:
+    - extract:
+        key: platform-r2-runtime
