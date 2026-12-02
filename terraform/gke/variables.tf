@@ -44,7 +44,8 @@ variable "workload_identities" {
     properties = { namespace = "properties-ms", secret_prefix = "properties-" }
     analytics  = { namespace = "analytics-ms", secret_prefix = "analytics-" }
     # El token de R2 es de plataforma; ORS solo lee ese grupo
-    ors = { namespace = "ors", secret_prefix = "platform-r2-" }
+    ors        = { namespace = "ors", secret_prefix = "platform-r2-" }
+    cloudflare = { namespace = "cloudflare", secret_prefix = "cloudflare-" }
     # La usa el ClusterSecretStore para lo que de verdad comparten varias apps
     shared = { namespace = "external-secrets", secret_prefix = "shared-" }
   }
