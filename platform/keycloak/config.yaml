@@ -1,3 +1,17 @@
-# Keycloak — ConfigMap 'keycloak-config' (config no-secreta)
-# KC_DB, KC_HOSTNAME, KC_PROXY, ...  → consumido por envFrom
-# SEED_BASE_URL: bucket público de R2 con realm.json e init.sh (lo leen los initContainers)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: keycloak-config
+  labels:
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/component: infra
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+data:
+  KC_DB: postgres
+  KC_HEALTH_ENABLED: "true"
+  KC_HTTP_ENABLED: "true"
+  # Sin ruta pública (ADR-0010): issuer interno; la consola va por port-forward con keycloak.keycloak en /etc/hosts
+  KC_HOSTNAME: http://keycloak.keycloak:8080
+  # Bucket público de R2 con realm.json e init.sh
+  SEED_BASE_URL: https://override-me.dev

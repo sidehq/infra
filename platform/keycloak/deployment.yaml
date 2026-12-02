@@ -38,6 +38,15 @@ spec:
                 configMapKeyRef:
                   name: keycloak-config
                   key: SEED_BASE_URL
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+              ephemeral-storage: 16Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi
+              ephemeral-storage: 64Mi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -48,8 +57,9 @@ spec:
               mountPath: /import
       containers:
         - name: keycloak
-          image: quay.io/keycloak/keycloak:26.4.7
-          args: ["start-dev", "--import-realm"]
+          image: quay.io/keycloak/keycloak:26.4.7@sha256:9409c59bdfb65dbffa20b11e6f18b8abb9281d480c7ca402f51ed3d5977e6007
+          # Sin imagen propia, start hace el build al arrancar (unos 20 s más)
+          args: ["start", "--import-realm"]
           ports:
             - name: http
               containerPort: 8080
@@ -60,31 +70,51 @@ spec:
                 name: keycloak-config
             - secretRef:
                 name: keycloak-secret
+          # Keycloak solo lee KC_DB_*
           env:
-            - name: KC_HEALTH_ENABLED
-              value: "true"
             - name: KC_DB_URL
               valueFrom:
                 secretKeyRef:
-                  name: keycloak-db-app
-                  key: jdbc-uri
+                  name: keycloak-db
+                  key: DATABASE_KEYCLOAK_URL
             - name: KC_DB_USERNAME
               valueFrom:
                 secretKeyRef:
-                  name: keycloak-db-app
-                  key: username
+                  name: keycloak-db
+                  key: DATABASE_KEYCLOAK_USERNAME
             - name: KC_DB_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: keycloak-db-app
-                  key: password
+                  name: keycloak-db
+                  key: DATABASE_KEYCLOAK_PASSWORD
+          startupProbe:
+            httpGet:
+              path: /health/started
+              port: management
+            periodSeconds: 5
+            failureThreshold: 60
           readinessProbe:
             httpGet:
               path: /health/ready
               port: management
-            initialDelaySeconds: 20
             periodSeconds: 10
-            failureThreshold: 6
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: management
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 250m
+              memory: 768Mi
+              ephemeral-storage: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+              ephemeral-storage: 1Gi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: false
