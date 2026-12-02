@@ -1,0 +1,29 @@
+# Sin entrada desde el Gateway: Redis para los microservicios, Kafka solo para analytics
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress
+  namespace: platform
+  labels:
+    app.kubernetes.io/name: network-policies
+    app.kubernetes.io/component: security
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchExpressions:
+              - key: kubernetes.io/metadata.name
+                operator: In
+                values: [users-ms, catalog-ms, properties-ms, analytics-ms]
+      ports:
+        - port: 6379
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: analytics-ms
+      ports:
+        - port: 9092

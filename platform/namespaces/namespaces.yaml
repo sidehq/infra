@@ -2,21 +2,29 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: users-ms
+  labels:
+    gateway-access: "true"
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: catalog-ms
+  labels:
+    gateway-access: "true"
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: properties-ms
+  labels:
+    gateway-access: "true"
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: analytics-ms
+  labels:
+    gateway-access: "true"
 ---
 apiVersion: v1
 kind: Namespace
@@ -33,3 +41,14 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: ors
+---
+# Solo cloudflared, así su NetworkPolicy no afecta a nadie más
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cloudflare
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: envoy-gateway-system
