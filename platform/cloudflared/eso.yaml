@@ -1,0 +1,55 @@
+# Su GSA solo lee cloudflare-*
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: eso-cloudflare
+  labels:
+    app.kubernetes.io/name: cloudflared
+    app.kubernetes.io/component: secrets
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+  annotations:
+    iam.gke.io/gcp-service-account: eso-cloudflare@override-me.iam.gserviceaccount.com
+automountServiceAccountToken: false
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: gcp-secret-manager
+  labels:
+    app.kubernetes.io/name: cloudflared
+    app.kubernetes.io/component: secrets
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+spec:
+  provider:
+    gcpsm:
+      projectID: override-me
+      auth:
+        workloadIdentity:
+          clusterLocation: override-me
+          clusterName: override-me
+          clusterProjectID: override-me
+          serviceAccountRef:
+            name: eso-cloudflare
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: cloudflare-tunnel
+  labels:
+    app.kubernetes.io/name: cloudflared
+    app.kubernetes.io/component: secrets
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: gcp-secret-manager
+  target:
+    name: cloudflare-tunnel
+  data:
+    - secretKey: TUNNEL_TOKEN
+      remoteRef:
+        key: cloudflare-tunnel-token

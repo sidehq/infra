@@ -6,6 +6,14 @@ output "cluster_location" {
   value = module.gke.cluster_location
 }
 
+output "cluster_dns_endpoint" {
+  value = module.gke.dns_endpoint
+}
+
+output "cluster_nat_ip" {
+  value = module.gke.nat_ip
+}
+
 output "workload_identity_gsas" {
   description = "Email de la GSA de ESO por app, para la anotación iam.gke.io/gcp-service-account de su KSA eso-<app>"
   value       = module.gke.workload_identity_gsas

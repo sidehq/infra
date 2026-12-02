@@ -120,9 +120,11 @@ spec:
             requests:
               cpu: 250m
               memory: 768Mi
+              ephemeral-storage: 256Mi
             limits:
               cpu: "1"
               memory: 1Gi
+              ephemeral-storage: 2Gi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

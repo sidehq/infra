@@ -13,3 +13,7 @@ output "pods_range_name" {
 output "services_range_name" {
   value = google_compute_subnetwork.nodes.secondary_ip_range[1].range_name
 }
+
+output "nat_ip" {
+  value = google_compute_address.nat.address
+}

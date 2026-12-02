@@ -18,7 +18,7 @@ fi
 # kind: solo lo instalamos si no está ya (idempotencia).
 if ! command -v kind >/dev/null 2>&1; then
   log "kind no encontrado, instalando v0.29.0"
-  curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.29.0/kind-linux-amd64
+  curl --proto '=https' --tlsv1.2 -fsSLo ./kind https://kind.sigs.k8s.io/dl/v0.29.0/kind-linux-amd64
   chmod +x ./kind
   sudo mv ./kind /usr/local/bin/kind
   kind version || { warn "Falla en la instalación de kind"; exit 1; }
@@ -27,7 +27,7 @@ fi
 # helm: solo si no está ya. Lo necesitaremos para Cilium y los microservicios.
 if ! command -v helm >/dev/null 2>&1; then
   log "helm no encontrado, instalando"
-  curl -fsSL -o /tmp/get-helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
+  curl --proto '=https' --tlsv1.2 -fsSL -o /tmp/get-helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
   chmod +x /tmp/get-helm.sh
   /tmp/get-helm.sh
   helm version || { warn "Falla en la instalación de helm"; exit 1; }

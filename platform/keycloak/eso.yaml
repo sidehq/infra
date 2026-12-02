@@ -32,3 +32,45 @@ spec:
           clusterProjectID: override-me
           serviceAccountRef:
             name: eso-keycloak
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: keycloak-db
+  labels:
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/component: secrets
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: gcp-secret-manager
+  target:
+    name: keycloak-db
+  # JSON con DATABASE_KEYCLOAK_URL (JDBC de Neon), DATABASE_KEYCLOAK_USERNAME y DATABASE_KEYCLOAK_PASSWORD
+  dataFrom:
+    - extract:
+        key: keycloak-db
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: keycloak-secret
+  labels:
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/component: secrets
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: gcp-secret-manager
+  target:
+    name: keycloak-secret
+  # JSON con KC_BOOTSTRAP_ADMIN_USERNAME, KC_BOOTSTRAP_ADMIN_PASSWORD, KC_ADMIN_SECRET y KC_AUTH_SECRET
+  dataFrom:
+    - extract:
+        key: keycloak-admin
