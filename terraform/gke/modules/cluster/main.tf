@@ -24,6 +24,9 @@ resource "google_container_cluster" "this" {
 
   default_max_pods_per_node = var.max_pods_per_node
 
+  # Dataplane V2 (Cilium): sin él GKE ignora las NetworkPolicies en silencio
+  datapath_provider = "ADVANCED_DATAPATH"
+
   ip_allocation_policy {
     cluster_secondary_range_name  = var.pods_range
     services_secondary_range_name = var.svc_range
@@ -31,6 +34,18 @@ resource "google_container_cluster" "this" {
 
   workload_identity_config {
     workload_pool = "${var.project}.svc.id.goog"
+  }
+
+  private_cluster_config {
+    enable_private_nodes    = true
+    enable_private_endpoint = true
+  }
+
+  # kubectl entra por el endpoint DNS, autenticado con IAM: sin allowlist de IPs
+  control_plane_endpoints_config {
+    dns_endpoint_config {
+      allow_external_traffic = true
+    }
   }
 
   deletion_protection = false
@@ -53,6 +68,11 @@ resource "google_container_node_pool" "nodes" {
     # Los pods ven el metadata server de GKE, no el de la VM: sin binding de KSA no obtienen credenciales
     workload_metadata_config {
       mode = "GKE_METADATA"
+    }
+
+    shielded_instance_config {
+      enable_secure_boot          = true
+      enable_integrity_monitoring = true
     }
   }
 
