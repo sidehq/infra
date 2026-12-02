@@ -49,6 +49,15 @@ spec:
           envFrom:
             - secretRef:
                 name: r2-runtime
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+              ephemeral-storage: 16Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi
+              ephemeral-storage: 64Mi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -97,9 +106,11 @@ spec:
             requests:
               cpu: 250m
               memory: 1280Mi
+              ephemeral-storage: 512Mi
             limits:
               cpu: "1"
               memory: 1792Mi
+              ephemeral-storage: 2Gi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
