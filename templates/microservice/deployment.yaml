@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: override-me
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
   labels:
     app.kubernetes.io/name: override-me
     app.kubernetes.io/part-of: side-ms
@@ -37,15 +39,11 @@ spec:
           envFrom:
             - configMapRef:
                 name: service-config
+            - secretRef:
+                name: service-secrets
           env:
             - name: HOME
               value: /tmp
-            # DATABASE_URL o DATABASE_<SVC>_URL según el servicio
-            - name: OVERRIDE_ME
-              valueFrom:
-                secretKeyRef:
-                  name: service-secrets
-                  key: database-url
           startupProbe:
             httpGet:
               path: /v1/health

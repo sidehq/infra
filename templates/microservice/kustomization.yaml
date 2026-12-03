@@ -4,3 +4,4 @@ resources:
   - deployment.yaml
   - service.yaml
   - migration-job.yaml
+  - ghcr-credentials.yaml
