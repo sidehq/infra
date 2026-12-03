@@ -70,7 +70,12 @@ spec:
     name: gcp-secret-manager
   target:
     name: keycloak-secret
-  # JSON con KC_BOOTSTRAP_ADMIN_USERNAME, KC_BOOTSTRAP_ADMIN_PASSWORD, KC_ADMIN_SECRET y KC_AUTH_SECRET
   dataFrom:
     - extract:
         key: keycloak-admin
+    - extract:
+        key: shared-keycloak-clients
+      sourceRef:
+        storeRef:
+          kind: ClusterSecretStore
+          name: gcp-secret-manager-shared

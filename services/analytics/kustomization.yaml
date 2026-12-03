@@ -1,0 +1,44 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: analytics-ms
+resources:
+  - ../../templates/microservice
+  - external-secret.yaml
+components:
+  - ../../shared
+labels:
+  - pairs:
+      app.kubernetes.io/name: analytics
+    includeSelectors: true
+images:
+  - name: override-me
+    newName: ghcr.io/sidehq/analytics-service
+    newTag: override-me
+configMapGenerator:
+  - name: service-config
+    envs:
+      - config.env
+    options:
+      labels:
+        app.kubernetes.io/part-of: side-ms
+        app.kubernetes.io/managed-by: argo
+patches:
+  - target:
+      kind: Deployment|Service
+      name: override-me
+    patch: |-
+      - op: replace
+        path: /metadata/name
+        value: analytics
+  - target:
+      kind: Deployment
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/name
+        value: analytics
+  - target:
+      kind: Job
+    patch: |-
+      - op: replace
+        path: /metadata/name
+        value: analytics-migrate
