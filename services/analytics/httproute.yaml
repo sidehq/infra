@@ -1,0 +1,27 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: analytics
+  labels:
+    app.kubernetes.io/part-of: side-ms
+    app.kubernetes.io/managed-by: argo
+spec:
+  parentRefs:
+    - name: edge
+      namespace: envoy-gateway-system
+      sectionName: http
+  rules:
+    # api.<dominio>/analytics/v1/... llega al servicio como /v1/...
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /analytics
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
+      backendRefs:
+        - name: analytics
+          port: 8000
