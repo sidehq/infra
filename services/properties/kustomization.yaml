@@ -4,6 +4,7 @@ namespace: properties-ms
 resources:
   - ../../templates/microservice
   - external-secret.yaml
+  - httproute.yaml
 components:
   - ../../shared
   - image
