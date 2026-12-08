@@ -14,6 +14,11 @@ variable "api_subdomain" {
   default     = "api"
 }
 
+variable "api_prefixes" {
+  description = "Prefijo de path de cada servicio en la API"
+  type        = list(string)
+}
+
 variable "admin_emails" {
   description = "Correos que pasan Access; van en terraform.tfvars, no en el repo"
   type        = list(string)

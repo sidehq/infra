@@ -19,6 +19,23 @@ module "cloudflare" {
   admin_emails       = var.admin_emails
 }
 
+# El token del tunnel va directo a Secret Manager, de donde lo lee cloudflared por ESO
+resource "google_secret_manager_secret" "tunnel_token" {
+  project   = var.project
+  secret_id = "cloudflare-tunnel-token"
+
+  replication {
+    auto {}
+  }
+
+  depends_on = [module.gke]
+}
+
+resource "google_secret_manager_secret_version" "tunnel_token" {
+  secret      = google_secret_manager_secret.tunnel_token.id
+  secret_data = module.cloudflare.tunnel_token
+}
+
 module "maps" {
   source       = "./maps"
   project      = var.project

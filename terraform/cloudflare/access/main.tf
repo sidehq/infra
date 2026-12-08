@@ -13,9 +13,9 @@ resource "cloudflare_zero_trust_access_application" "admin_api" {
   type             = "self_hosted"
   session_duration = "24h"
 
-  destinations = [{
+  destinations = [for prefix in var.api_prefixes : {
     type = "public"
-    uri  = "${var.api_subdomain}.${var.domain}/v1/admin/*"
+    uri  = "${var.api_subdomain}.${var.domain}/${prefix}/v1/admin/*"
   }]
 
   # El preflight lo responde el CORS de FastAPI; Access no admite esto junto con cors_headers
