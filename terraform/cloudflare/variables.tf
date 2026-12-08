@@ -19,6 +19,12 @@ variable "front_subdomain" {
   default     = "app"
 }
 
+variable "api_subdomain" {
+  description = "Subdominio de la API; el tunnel lo sirve y Access lo protege"
+  type        = string
+  default     = "api"
+}
+
 variable "pages_project_name" {
   description = "Nombre del proyecto de Pages"
   type        = string

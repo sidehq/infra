@@ -16,16 +16,18 @@ module "front" {
 }
 
 module "access" {
-  source       = "./access"
-  account_id   = var.account_id
-  domain       = var.domain
-  api_prefixes = var.api_prefixes
-  admin_emails = var.admin_emails
+  source        = "./access"
+  account_id    = var.account_id
+  domain        = var.domain
+  api_subdomain = var.api_subdomain
+  api_prefixes  = var.api_prefixes
+  admin_emails  = var.admin_emails
 }
 
 module "tunnel" {
-  source     = "./tunnel"
-  account_id = var.account_id
-  zone_id    = var.zone_id
-  domain     = var.domain
+  source        = "./tunnel"
+  account_id    = var.account_id
+  zone_id       = var.zone_id
+  domain        = var.domain
+  api_subdomain = var.api_subdomain
 }
