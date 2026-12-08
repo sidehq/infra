@@ -11,7 +11,11 @@ variable "domain" {
 variable "api_subdomain" {
   description = "Subdominio de la API"
   type        = string
-  default     = "api"
+}
+
+variable "api_prefixes" {
+  description = "Prefijo de path de cada servicio en la API"
+  type        = list(string)
 }
 
 variable "admin_emails" {
