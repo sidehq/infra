@@ -31,3 +31,8 @@ module "tunnel" {
   domain        = var.domain
   api_subdomain = var.api_subdomain
 }
+
+module "tls" {
+  source  = "./tls"
+  zone_id = var.zone_id
+}
