@@ -11,7 +11,6 @@ variable "domain" {
 variable "api_subdomain" {
   description = "Subdominio de la API"
   type        = string
-  default     = "api"
 }
 
 variable "api_prefixes" {
