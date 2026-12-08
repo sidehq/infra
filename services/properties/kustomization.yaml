@@ -6,14 +6,11 @@ resources:
   - external-secret.yaml
 components:
   - ../../shared
+  - image
 labels:
   - pairs:
       app.kubernetes.io/name: properties
     includeSelectors: true
-images:
-  - name: override-me
-    newName: ghcr.io/sidehq/properties-service
-    newTag: override-me
 configMapGenerator:
   - name: service-config
     envs:
