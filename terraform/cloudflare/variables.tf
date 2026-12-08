@@ -24,6 +24,12 @@ variable "pages_project_name" {
   type        = string
 }
 
+variable "api_prefixes" {
+  description = "Prefijo de path de cada servicio en api.<dominio>; el Gateway lo quita antes de llegar al servicio"
+  type        = list(string)
+  default     = ["users", "catalog", "properties", "analytics"]
+}
+
 variable "admin_emails" {
   description = "Correos que pasan Access delante de la API de admin"
   type        = list(string)
