@@ -22,8 +22,6 @@ spec:
         app.kubernetes.io/managed-by: argo
     spec:
       automountServiceAccountToken: false
-      imagePullSecrets:
-        - name: ghcr-credentials
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
