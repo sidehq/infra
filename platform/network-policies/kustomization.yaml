@@ -10,3 +10,4 @@ resources:
   - analytics-ms.yaml
   - platform.yaml
   - ors.yaml
+  - monitoring.yaml
