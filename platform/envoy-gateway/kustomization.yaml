@@ -3,3 +3,4 @@ kind: Kustomization
 # Sin namespace: Kustomize se lo pondría al GatewayClass
 resources:
   - gateway.yaml
+  - monitoring.yaml

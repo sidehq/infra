@@ -1,0 +1,38 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: cloudflared
+  labels:
+    app.kubernetes.io/name: cloudflared
+    app.kubernetes.io/component: monitoring
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cloudflared
+  podMetricsEndpoints:
+    - port: metrics
+      path: /metrics
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cloudflared
+  labels:
+    app.kubernetes.io/name: cloudflared
+    app.kubernetes.io/component: monitoring
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+spec:
+  groups:
+    - name: cloudflared
+      rules:
+        - alert: TunnelDisconnected
+          expr: max(cloudflared_tunnel_ha_connections{job="cloudflare/cloudflared"}) < 1
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: El tunnel no tiene conexiones con el edge de Cloudflare
+            description: cloudflared corre pero no llega a Cloudflare, así que la API no responde desde afuera.

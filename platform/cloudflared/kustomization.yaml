@@ -4,3 +4,4 @@ namespace: cloudflare
 resources:
   - eso.yaml
   - deployment.yaml
+  - monitoring.yaml
