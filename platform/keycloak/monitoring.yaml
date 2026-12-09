@@ -1,0 +1,55 @@
+# El Job de init lleva el mismo label pero no tiene el puerto management, así que no entra
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: keycloak
+  labels:
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/component: monitoring
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: keycloak
+  podMetricsEndpoints:
+    - port: management
+      path: /metrics
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: keycloak
+  labels:
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/component: monitoring
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+spec:
+  groups:
+    - name: keycloak
+      rules:
+        - alert: KeycloakLoginErrors
+          expr: sum by (realm) (rate(keycloak_user_events_total{job="keycloak/keycloak", event="login", error!=""}[5m])) > 0.1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Más de 6 logins fallidos por minuto en el realm {{ $labels.realm }}"
+            description: Puede ser fuerza bruta o un cliente con credenciales viejas.
+        - alert: KeycloakDatabasePoolWaiting
+          expr: max(agroal_awaiting_count{job="keycloak/keycloak"}) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Keycloak tiene requests esperando una conexión a la base
+            description: Neon puede estar despertando de la suspensión, o el pool quedó chico.
+        - alert: KeycloakHeapHigh
+          expr: max(jvm_gc_live_data_size_bytes{job="keycloak/keycloak"} / jvm_gc_max_data_size_bytes{job="keycloak/keycloak"}) > 0.85
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: El heap de Keycloak sigue lleno después de cada GC
+            description: Lo vivo pasa del 85 % del heap máximo. Lo que sigue es un OOMKilled o pausas de GC largas.

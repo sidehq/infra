@@ -1,0 +1,70 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: envoy-edge
+  namespace: envoy-gateway-system
+  labels:
+    app.kubernetes.io/name: envoy-gateway
+    app.kubernetes.io/component: monitoring
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+spec:
+  selector:
+    matchLabels:
+      gateway.envoyproxy.io/owning-gateway-name: edge
+  podMetricsEndpoints:
+    - port: metrics
+      path: /stats/prometheus
+---
+# Cada regla de una HTTPRoute es un cluster de Envoy: httproute/<namespace>/<nombre>/rule/<n>
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: gateway
+  namespace: envoy-gateway-system
+  labels:
+    app.kubernetes.io/name: envoy-gateway
+    app.kubernetes.io/component: monitoring
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+spec:
+  groups:
+    - name: gateway.rules
+      rules:
+        - record: envoy_cluster_name:envoy_cluster_upstream_rq:rate5m
+          expr: sum by (envoy_cluster_name) (rate(envoy_cluster_upstream_rq_total{job="envoy-gateway-system/envoy-edge", envoy_cluster_name=~"httproute/.+"}[5m]))
+        - record: envoy_cluster_name:envoy_cluster_upstream_rq_5xx:rate5m
+          expr: sum by (envoy_cluster_name) (rate(envoy_cluster_upstream_rq_xx{job="envoy-gateway-system/envoy-edge", envoy_cluster_name=~"httproute/.+", envoy_response_code_class="5"}[5m]))
+        - record: envoy_cluster_name:envoy_cluster_upstream_rq_time:p95_5m
+          expr: histogram_quantile(0.95, sum by (envoy_cluster_name, le) (rate(envoy_cluster_upstream_rq_time_bucket{job="envoy-gateway-system/envoy-edge", envoy_cluster_name=~"httproute/.+"}[5m])))
+    - name: gateway
+      rules:
+        - alert: GatewayRouteNoEndpoints
+          expr: sum by (envoy_cluster_name) (envoy_cluster_membership_healthy{job="envoy-gateway-system/envoy-edge", envoy_cluster_name=~"httproute/.+"}) == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ $labels.envoy_cluster_name }} no tiene pods listos"
+            description: Envoy no tiene endpoints para la ruta y responde 503 a todo lo que entra por ella.
+        # El mínimo de 3 requests por minuto evita que un error suelto dispare la alerta
+        - alert: GatewayRouteErrors
+          expr: |
+            envoy_cluster_name:envoy_cluster_upstream_rq_5xx:rate5m / envoy_cluster_name:envoy_cluster_upstream_rq:rate5m > 0.05
+              and envoy_cluster_name:envoy_cluster_upstream_rq:rate5m > 0.05
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.envoy_cluster_name }} responde 5xx en más del 5 % de las requests"
+            description: "Tasa de 5xx en los últimos 5 minutos: {{ $value | humanizePercentage }}."
+        - alert: GatewayRouteSlow
+          expr: |
+            envoy_cluster_name:envoy_cluster_upstream_rq_time:p95_5m > 1000
+              and envoy_cluster_name:envoy_cluster_upstream_rq:rate5m > 0.05
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "El p95 de {{ $labels.envoy_cluster_name }} pasa de 1 s"
+            description: "p95 de los últimos 5 minutos: {{ $value | humanize }} ms."

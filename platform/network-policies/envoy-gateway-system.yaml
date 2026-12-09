@@ -1,4 +1,4 @@
-# Solo el proxy; el controlador recibe xDS de los proxies y el webhook desde el API server
+# Solo el proxy, para cloudflared y Prometheus; el controlador recibe xDS de los proxies y el webhook desde el API server
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -24,3 +24,12 @@ spec:
               app.kubernetes.io/name: cloudflared
       ports:
         - port: 10080
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - port: 19001

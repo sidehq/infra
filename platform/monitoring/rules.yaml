@@ -1,0 +1,41 @@
+# Lo que ya traen las reglas del chart (CrashLoop, réplicas que no coinciden, nodos) no se repite.
+# Los *-ms quedan fuera hasta que tengan sus propias reglas
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: platform-workloads
+  labels:
+    app.kubernetes.io/name: monitoring
+    app.kubernetes.io/component: monitoring
+    app.kubernetes.io/part-of: side-infra
+    app.kubernetes.io/managed-by: argo
+spec:
+  groups:
+    - name: platform-workloads
+      rules:
+        - alert: PlatformDeploymentUnavailable
+          expr: |
+            kube_deployment_status_replicas_available{namespace!~".+-ms"} == 0
+              and on (namespace, deployment) kube_deployment_spec_replicas > 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.deployment }} no tiene réplicas disponibles"
+            description: Ninguna réplica pasa la readiness probe desde hace 5 minutos.
+        - alert: ContainerOOMKilled
+          expr: |
+            increase(kube_pod_container_status_restarts_total{namespace!~".+-ms"}[15m]) > 0
+              and on (namespace, pod, container) kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) se reinició por OOMKilled"
+            description: El contenedor pasó su limit de memoria.
+        - alert: PodEvicted
+          expr: sum by (namespace, pod) (kube_pod_status_reason{namespace!~".+-ms", reason="Evicted"}) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.pod }} fue desalojado"
+            description: Pasa si el emptyDir supera su sizeLimit (Kafka, ORS) o si el nodo se queda sin disco o sin memoria.
