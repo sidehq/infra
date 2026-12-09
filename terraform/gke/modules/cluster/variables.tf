@@ -9,7 +9,7 @@ variable "zone" {
 }
 
 variable "name" {
-  description = "Nombre del cluster y prefijo del node pool y su cuenta"
+  description = "Nombre del cluster y prefijo de los node pools y su cuenta"
   type        = string
 }
 
@@ -39,14 +39,12 @@ variable "max_pods_per_node" {
   default     = 64
 }
 
-variable "machine_type" {
-  description = "Tipo de máquina de los nodos"
-  type        = string
-}
-
-variable "node_count" {
-  description = "Número de nodos del pool"
-  type        = number
+variable "node_pools" {
+  description = "Node pools spot por nombre, con su tipo de máquina y cantidad de nodos"
+  type = map(object({
+    machine_type = string
+    node_count   = number
+  }))
 }
 
 variable "disk_size" {
