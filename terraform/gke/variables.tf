@@ -14,21 +14,21 @@ variable "zone" {
 }
 
 variable "name" {
-  description = "Prefijo de la VPC, la subnet, el cluster y el node pool"
+  description = "Prefijo de la VPC, la subnet, el cluster y los node pools"
   type        = string
   default     = "side"
 }
 
-variable "machine_type" {
-  description = "Tipo de máquina de los nodos"
-  type        = string
-  default     = "e2-standard-2"
-}
-
-variable "node_count" {
-  description = "Número de nodos del pool"
-  type        = number
-  default     = 1
+variable "node_pools" {
+  description = "Node pools spot por nombre: el tipo de máquina y cuántos nodos lleva cada uno"
+  type = map(object({
+    machine_type = string
+    node_count   = number
+  }))
+  default = {
+    medium = { machine_type = "e2-standard-4", node_count = 2 }
+    small  = { machine_type = "e2-standard-2", node_count = 2 }
+  }
 }
 
 variable "workload_identities" {
