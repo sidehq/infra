@@ -13,16 +13,15 @@ module "network" {
 }
 
 module "cluster" {
-  source       = "./modules/cluster"
-  project      = var.project
-  zone         = var.zone
-  name         = var.name
-  network      = module.network.network_id
-  subnetwork   = module.network.subnetwork_id
-  pods_range   = module.network.pods_range_name
-  svc_range    = module.network.services_range_name
-  machine_type = var.machine_type
-  node_count   = var.node_count
+  source     = "./modules/cluster"
+  project    = var.project
+  zone       = var.zone
+  name       = var.name
+  network    = module.network.network_id
+  subnetwork = module.network.subnetwork_id
+  pods_range = module.network.pods_range_name
+  svc_range  = module.network.services_range_name
+  node_pools = var.node_pools
 }
 
 module "identity" {

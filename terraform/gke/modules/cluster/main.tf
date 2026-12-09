@@ -36,6 +36,14 @@ resource "google_container_cluster" "this" {
     workload_pool = "${var.project}.svc.id.goog"
   }
 
+  # Las métricas las junta el kube-prometheus-stack del cluster: sin la recolección duplicada de Managed Prometheus
+  monitoring_config {
+    enable_components = ["SYSTEM_COMPONENTS"]
+    managed_prometheus {
+      enabled = false
+    }
+  }
+
   private_cluster_config {
     enable_private_nodes    = true
     enable_private_endpoint = true
@@ -52,15 +60,17 @@ resource "google_container_cluster" "this" {
 }
 
 resource "google_container_node_pool" "nodes" {
-  name       = "${var.name}-pool"
+  for_each = var.node_pools
+
+  name       = "${var.name}-${each.key}"
   project    = var.project
   location   = var.zone
   cluster    = google_container_cluster.this.name
-  node_count = var.node_count
+  node_count = each.value.node_count
 
   node_config {
     spot            = true
-    machine_type    = var.machine_type
+    machine_type    = each.value.machine_type
     disk_size_gb    = var.disk_size
     service_account = google_service_account.nodes.email
     oauth_scopes    = ["https://www.googleapis.com/auth/cloud-platform"]
