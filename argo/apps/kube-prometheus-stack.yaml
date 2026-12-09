@@ -1,0 +1,187 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kube-prometheus-stack
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  project: platform
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: kube-prometheus-stack
+    targetRevision: 93.11.1
+    helm:
+      valuesObject:
+        # El control plane de GKE no expone etcd, scheduler ni controller-manager, y Dataplane V2 no usa kube-proxy
+        kubeEtcd:
+          enabled: false
+        kubeScheduler:
+          enabled: false
+        kubeControllerManager:
+          enabled: false
+        kubeProxy:
+          enabled: false
+        coreDns:
+          enabled: false
+        kubeDns:
+          enabled: true
+        windowsMonitoring:
+          enabled: false
+        defaultRules:
+          rules:
+            etcd: false
+            kubeControllerManager: false
+            kubeSchedulerAlerting: false
+            kubeSchedulerRecording: false
+            kubeProxy: false
+            windows: false
+        prometheusOperator:
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+              ephemeral-storage: 16Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+              ephemeral-storage: 64Mi
+          admissionWebhooks:
+            patch:
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                  ephemeral-storage: 16Mi
+                limits:
+                  cpu: 100m
+                  memory: 64Mi
+                  ephemeral-storage: 64Mi
+        prometheus:
+          prometheusSpec:
+            # Lee los PodMonitors y PrometheusRules de cualquier namespace, no solo los de este release
+            ruleSelectorNilUsesHelmValues: false
+            serviceMonitorSelectorNilUsesHelmValues: false
+            podMonitorSelectorNilUsesHelmValues: false
+            probeSelectorNilUsesHelmValues: false
+            scrapeConfigSelectorNilUsesHelmValues: false
+            retention: 7d
+            retentionSize: 8GB
+            # Excepción al cluster sin estado: perder el historial no rompe nada, pero un nodo spot se recicla seguido
+            storageSpec:
+              volumeClaimTemplate:
+                spec:
+                  storageClassName: standard-rwo
+                  accessModes: [ReadWriteOnce]
+                  resources:
+                    requests:
+                      storage: 10Gi
+            resources:
+              requests:
+                cpu: 200m
+                memory: 1Gi
+                ephemeral-storage: 64Mi
+              limits:
+                cpu: "1"
+                memory: 2Gi
+                ephemeral-storage: 256Mi
+            # El operador solo fija CPU y memoria del config-reloader
+            containers:
+              - name: config-reloader
+                resources: &reloader
+                  requests:
+                    cpu: 10m
+                    memory: 32Mi
+                    ephemeral-storage: 16Mi
+                  limits:
+                    cpu: 100m
+                    memory: 64Mi
+                    ephemeral-storage: 64Mi
+            initContainers:
+              - name: init-config-reloader
+                resources: *reloader
+        alertmanager:
+          alertmanagerSpec:
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+                ephemeral-storage: 16Mi
+              limits:
+                cpu: 200m
+                memory: 128Mi
+                ephemeral-storage: 128Mi
+            containers:
+              - name: config-reloader
+                resources: *reloader
+            initContainers:
+              - name: init-config-reloader
+                resources: *reloader
+        grafana:
+          testFramework:
+            enabled: false
+          # Sin usuario admin ni contraseña: se entra con port-forward y todo lo demás llega como código
+          env:
+            GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
+          grafana.ini:
+            auth:
+              disable_login_form: true
+            auth.basic:
+              enabled: false
+            auth.anonymous:
+              enabled: true
+              org_role: Editor
+            analytics:
+              check_for_updates: false
+              reporting_enabled: false
+          sidecar:
+            dashboards:
+              searchNamespace: ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+                ephemeral-storage: 16Mi
+              limits:
+                cpu: 100m
+                memory: 128Mi
+                ephemeral-storage: 64Mi
+          resources:
+            requests:
+              cpu: 50m
+              memory: 192Mi
+              ephemeral-storage: 64Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi
+              ephemeral-storage: 512Mi
+        kube-state-metrics:
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+              ephemeral-storage: 16Mi
+            limits:
+              cpu: 200m
+              memory: 192Mi
+              ephemeral-storage: 64Mi
+        prometheus-node-exporter:
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+              ephemeral-storage: 16Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi
+              ephemeral-storage: 64Mi
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      # Los CRDs no caben en un apply del lado del cliente
+      - ServerSideApply=true
