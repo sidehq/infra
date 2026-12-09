@@ -3,3 +3,4 @@ kind: Kustomization
 namespace: external-secrets
 resources:
   - eso.yaml
+  - monitoring.yaml

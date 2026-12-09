@@ -6,6 +6,7 @@ resources:
   - deployment.yaml
   - service.yaml
   - init-job.yaml
+  - monitoring.yaml
 configMapGenerator:
   - name: keycloak-config
     envs:

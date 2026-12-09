@@ -1,4 +1,4 @@
-# cloudflared no recibe nada y solo sale al edge de Cloudflare y al Envoy: nunca directo a un Service
+# cloudflared solo recibe a Prometheus, y solo sale al edge de Cloudflare y al Envoy: nunca directo a un Service
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -12,6 +12,16 @@ metadata:
 spec:
   podSelector: {}
   policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - port: 2000
   egress:
     - to:
         - namespaceSelector:
