@@ -33,6 +33,7 @@ spec:
       containers:
         - name: migrate
           image: override-me
+          workingDir: /app/src/app
           command: ["/app/.venv/bin/alembic", "-c", "/app/src/app/alembic.ini", "upgrade", "head"]
           envFrom:
             - secretRef:
