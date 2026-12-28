@@ -1,6 +1,6 @@
 apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 images:
-- digest: sha256:f592d59e5f8e0c3d3cfa247055ba2b7541ec50a0048fbbc6b9b01c1d3a62fcd4
+- digest: sha256:b4bc4816e16556d6d3ec6bd41733f5963a7c0d88ed9e8e73b72bdf28fbadd44c
   name: override-me
   newName: ghcr.io/sidehq/analytics-service
