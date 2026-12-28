@@ -1,7 +1,7 @@
 project        = "mi-proyecto-gcp"
-region         = "southamerica-east1"
-zone           = "southamerica-east1-a"
-neon_region_id = "aws-sa-east-1"
+region         = "us-east4"
+zone           = "us-east4-a"
+neon_region_id = "aws-us-east-1"
 
 domain                = "example.com"
 cloudflare_account_id = "0123456789abcdef0123456789abcdef"
