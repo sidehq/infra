@@ -6,6 +6,7 @@ resources:
   - external-secret.yaml
   - httproute.yaml
 components:
+  - ../../templates/seed
   - ../../shared
   - image
 labels:
@@ -16,6 +17,13 @@ configMapGenerator:
   - name: service-config
     envs:
       - config.env
+    options:
+      labels:
+        app.kubernetes.io/part-of: side-ms
+        app.kubernetes.io/managed-by: argo
+  - name: seed-config
+    literals:
+      - SEEDS=properties.sql.gz:properties
     options:
       labels:
         app.kubernetes.io/part-of: side-ms
@@ -36,7 +44,15 @@ patches:
         value: properties
   - target:
       kind: Job
+      name: override-me-migrate
     patch: |-
       - op: replace
         path: /metadata/name
         value: properties-migrate
+  - target:
+      kind: Job
+      name: seed
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/env/0/valueFrom/secretKeyRef/key
+        value: DATABASE_PROPERTIES_URL

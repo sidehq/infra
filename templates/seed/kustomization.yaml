@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - external-secret.yaml
+  - seed-job.yaml
+configMapGenerator:
+  - name: seed-scripts
+    files:
+      - download.sh
+      - load.sh
+    options:
+      labels:
+        app.kubernetes.io/part-of: side-ms
+        app.kubernetes.io/managed-by: argo

@@ -36,6 +36,7 @@ patches:
         value: analytics
   - target:
       kind: Job
+      name: override-me-migrate
     patch: |-
       - op: replace
         path: /metadata/name
