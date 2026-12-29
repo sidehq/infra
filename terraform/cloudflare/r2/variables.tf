@@ -36,8 +36,7 @@ variable "buckets" {
     # La foto de perfil se sobrescribe en la misma key: TTL corto o se sirve la vieja
     profile-photos = { public_subdomain = "avatars" }
     # Keys con UUID que no cambian: TTL largo
-    property-images  = { public_subdomain = "img", browser_upload = true, edge_ttl = 2592000, browser_ttl = 604800 }
-    properties       = { browser_upload = true } # CSV de imports del admin
-    mlflow-artifacts = {}                        # modelo del AVM
+    property-images = { public_subdomain = "img", browser_upload = true, edge_ttl = 2592000, browser_ttl = 604800 }
+    properties      = { browser_upload = true } # CSV de imports del admin
   }
 }
