@@ -36,6 +36,39 @@ resource "google_secret_manager_secret_version" "tunnel_token" {
   secret_data = module.cloudflare.tunnel_token
 }
 
+# Un secreto <servicio>-db por base, con las claves que lee cada uno. ESO lo une a <servicio>-secrets
+locals {
+  database_secrets = {
+    users      = { DATABASE_URL = module.neon.connections["users"].uri }
+    catalog    = { DATABASE_CATALOG_URL = module.neon.connections["catalog"].uri }
+    properties = { DATABASE_PROPERTIES_URL = module.neon.connections["properties"].uri }
+    analytics  = { DATABASE_ANALYTICS_URL = module.neon.connections["analytics"].uri }
+    keycloak = {
+      DATABASE_KEYCLOAK_URL      = module.neon.connections["keycloak"].jdbc_url
+      DATABASE_KEYCLOAK_USERNAME = module.neon.connections["keycloak"].user
+      DATABASE_KEYCLOAK_PASSWORD = module.neon.connections["keycloak"].password
+    }
+  }
+}
+
+resource "google_secret_manager_secret" "database" {
+  for_each  = toset(keys(local.database_secrets))
+  project   = var.project
+  secret_id = "${each.key}-db"
+
+  replication {
+    auto {}
+  }
+
+  depends_on = [module.gke]
+}
+
+resource "google_secret_manager_secret_version" "database" {
+  for_each    = google_secret_manager_secret.database
+  secret      = each.value.id
+  secret_data = jsonencode(local.database_secrets[each.key])
+}
+
 module "maps" {
   source       = "./maps"
   project      = var.project
