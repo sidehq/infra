@@ -10,8 +10,16 @@ output "projects" {
   }
 }
 
-output "connection_uris" {
-  description = "URI con credenciales por servicio, para llevarlas a Secret Manager"
-  value       = { for k, p in neon_project.this : k => p.connection_uri }
-  sensitive   = true
+output "connections" {
+  description = "Conexión directa por servicio, con credenciales, para llevarla a Secret Manager"
+  value = {
+    for k, p in neon_project.this : k => {
+      # Neon la entrega como postgres://, que SQLAlchemy no acepta
+      uri      = replace(p.connection_uri, "postgres://", "postgresql://")
+      jdbc_url = "jdbc:postgresql://${p.database_host}/${p.database_name}?sslmode=require"
+      user     = p.database_user
+      password = p.database_password
+    }
+  }
+  sensitive = true
 }
